@@ -22,6 +22,7 @@ func SetupRouter(s *Server) *gin.Engine {
 		protected.POST("/logs", s.CreateLog)
 		protected.POST("/alert-rules", s.CreateAlertRule)
 		protected.GET("/alert-rules", s.ListAlertRules)
+		protected.GET("/logs/stats", s.GetLogStats)
 	}
 	r.GET("/ws", s.WebsocketHandler)
 	return r

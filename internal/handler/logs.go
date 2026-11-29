@@ -157,3 +157,32 @@ func (s *Server) ListLogs(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"total": total, "data": listLogs})
 }
+
+func (s *Server) GetLogStats(c *gin.Context) {
+	minutesStr := c.DefaultQuery("minutes", "60")
+	minutes, err := strconv.Atoi(minutesStr)
+	if err != nil || minutes < 1 {
+		minutes = 60
+	}
+	if minutes > 1440 {
+		minutes = 1440
+	}
+	query := `
+	SELECT date_trunc('minute', timestamp) AS bucket,
+       level,
+       count(*) AS count
+	FROM logs
+	WHERE timestamp > now() - make_interval(mins => $1)
+	GROUP BY bucket, level
+	ORDER BY bucket;
+	`
+	stats := make([]*models.LogStats, 0)
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	if err := s.db.SelectContext(ctx, &stats, query, minutes); err != nil {
+		log.Printf("get log stats failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "get log stats failed"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": stats})
+}

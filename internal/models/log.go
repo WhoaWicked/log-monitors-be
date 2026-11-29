@@ -10,3 +10,9 @@ type Log struct {
 	Message   string    `db:"message" json:"message"`
 	CreatedAt time.Time `db:"created_at" json:"created_at"`
 }
+
+type LogStats struct {
+	Bucket time.Time `db:"bucket" json:"bucket"`
+	Level  string    `db:"level" json:"level"`
+	Count  int       `db:"count" json:"count"`
+}

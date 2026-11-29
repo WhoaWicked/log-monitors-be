@@ -75,3 +75,8 @@ go test -race ./internal/hub/...
 ## Testing
 - Unit tests for auth (password hashing, JWT generation/verification) and handler request validation
 - Concurrency safety verified with `go test -race` on the WebSocket hub
+
+
+hey -n 100 -c 10 -m POST -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d '{"timestamp":"2026-08-02T10:00:00Z","service":"payment-service","level":"error","message":"payment failed"}' http://localhost:3000/logs
+
+hey -n 1000 -c 50 -m POST -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d '{"timestamp":"2026-08-02T10:00:00Z","service":"no-rule-service","level":"info","message":"all good"}' http://localhost:3000/logs
